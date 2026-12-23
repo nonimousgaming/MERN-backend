@@ -17,7 +17,7 @@ app.use((req: Request, _res: Response, next: NextFunction) => {
 // activities routes
 app.use('/api/activity', activityRoutes);
 app.use('/api/user', userRoutes);
-app.use('/api/activity/type', activityTypeRoutes);
+app.use('/api/type', activityTypeRoutes);
 
 const mongoUri = process.env.MONGODB_URI;
 const port = process.env.PORT;
