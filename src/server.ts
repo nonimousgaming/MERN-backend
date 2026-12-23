@@ -3,6 +3,7 @@ import express, { NextFunction, Request, Response } from 'express';
 import mongoose from 'mongoose';
 import activityRoutes from './routes/activities';
 import userRoutes from './routes/user';
+import activityTypeRoutes from './routes/activitytype';
 
 const app = express();
 
@@ -16,6 +17,7 @@ app.use((req: Request, _res: Response, next: NextFunction) => {
 // activities routes
 app.use('/api/activity', activityRoutes);
 app.use('/api/user', userRoutes);
+app.use('/api/activity/type', activityTypeRoutes);
 
 const mongoUri = process.env.MONGODB_URI;
 const port = process.env.PORT;

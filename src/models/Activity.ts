@@ -4,7 +4,7 @@ export interface IActivity {
   userId: Types.ObjectId;
   title: string;
   description?: string;
-  type: string;
+  type: Types.ObjectId;
 }
 
 const activitySchema = new Schema<IActivity>(
@@ -17,7 +17,12 @@ const activitySchema = new Schema<IActivity>(
     },
     title: { type: String, required: true, trim: true },
     description: { type: String, trim: true },
-    type: { type: String, required: true, trim: true },
+    type: {
+      type: Schema.Types.ObjectId,
+      ref: 'ActivityType',
+      required: true,
+      index: true,
+    },
   },
   { timestamps: true }
 );
