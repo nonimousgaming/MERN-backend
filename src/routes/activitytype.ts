@@ -7,8 +7,6 @@ import { requireAuth } from '../middleware/requireAuth';
 
 const router = Router();
 
-router.use(requireAuth);
-
 // GET all
 router.get('/', getActivityTypes);
 
