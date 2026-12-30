@@ -67,7 +67,13 @@ export const loginUser = async (req: Request, res: Response): Promise<void> => {
   }
 
   const token = createToken(user._id.toString());
-  res.status(200).json({ _id: user._id, email: user.email, token });
+  res.status(200).json({
+    _id: user._id,
+    email: user.email,
+    name: user.name,
+    age: user.age,
+    weight: user.weight,
+  });
 };
 
 // PATCH /api/users/me (or PUT /api/users/profile)
