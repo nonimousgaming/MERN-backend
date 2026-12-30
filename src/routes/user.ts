@@ -14,6 +14,6 @@ router.post('/signup', signupUser);
 router.post('/login', loginUser);
 
 // Patch Profile
-router.patch('/profile')
+router.patch('/profile', updateUserProfile);
 
 export default router;
