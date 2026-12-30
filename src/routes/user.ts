@@ -5,6 +5,8 @@ import {
   updateUserProfile
 } from '../controllers/userController';
 
+import { requireAuth } from '../middleware/requireAuth';
+
 const router = Router();
 
 // POST Signup
@@ -14,6 +16,6 @@ router.post('/signup', signupUser);
 router.post('/login', loginUser);
 
 // Patch Profile
-router.patch('/profile', updateUserProfile);
+router.patch('/profile/:id', requireAuth, updateUserProfile);
 
 export default router;
