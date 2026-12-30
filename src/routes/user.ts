@@ -2,6 +2,7 @@ import { Router } from 'express';
 import {
   signupUser,
   loginUser,
+  updateUserProfile
 } from '../controllers/userController';
 
 const router = Router();
@@ -11,5 +12,8 @@ router.post('/signup', signupUser);
 
 // POST Login
 router.post('/login', loginUser);
+
+// Patch Profile
+router.patch('/profile')
 
 export default router;
