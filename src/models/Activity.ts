@@ -5,6 +5,7 @@ export interface IActivity {
   title: string;
   description?: string;
   type: Types.ObjectId;
+  duration?: number | null;
   reps?: number | null;
   distance?: number | null;
 }
@@ -24,6 +25,11 @@ const activitySchema = new Schema<IActivity>(
       ref: 'ActivityType',
       required: true,
       index: true,
+    },
+    duration: {
+      type: Number,
+      default: null,
+      min: 0,
     },
     reps: {
       type: Number,
