@@ -35,12 +35,18 @@ export const createActivityType = async (req: Request, res: Response): Promise<v
     typeof req.body?.sortOrder === 'number' && Number.isFinite(req.body.sortOrder)
       ? req.body.sortOrder
       : 0;
+  
+  const unitType =
+    typeof req.body?.unitType === 'number' && Number.isFinite(req.body.unitType)
+      ? req.body.unitType
+      : 0;
 
   try {
     const activityType = await ActivityType.create({
       name: rawName,
       slug,
       sortOrder,
+      unitType
     });
 
     res.status(201).json(activityType);
