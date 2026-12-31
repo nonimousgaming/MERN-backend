@@ -50,9 +50,15 @@ export const createActivity = async (req: AuthenticatedRequest, res: Response): 
     return;
   }
 
-  const { title, description, type, reps, distance } = req.body ?? {};
+  const { title, description, type, reps, distance, duration } = req.body ?? {};
   if (!title || !type) {
     res.status(400).json({ error: 'Title and type are required' });
+    return;
+  }
+
+  const parsedDuration = parseNullableNumber(duration, 'duration');
+  if ('error' in parsedDuration) {
+    res.status(400).json({ error: parsedDuration.error });
     return;
   }
 
@@ -110,6 +116,7 @@ export const patchActivity = async (req: AuthenticatedRequest, res: Response): P
     title?: unknown;
     description?: unknown;
     type?: unknown;
+    duration?: number | null;
     reps?: number | null;
     distance?: number | null;
   } = {};
@@ -117,6 +124,15 @@ export const patchActivity = async (req: AuthenticatedRequest, res: Response): P
   if (req.body?.title !== undefined) updates.title = req.body.title;
   if (req.body?.description !== undefined) updates.description = req.body.description;
   if (req.body?.type !== undefined) updates.type = req.body.type;
+
+  if (req.body?.duration !== undefined) {
+    const parsedDuration = parseNullableNumber(req.body.duration, 'duration');
+    if ('error' in parsedDuration) {
+      res.status(400).json({ error: parsedDuration.error });
+      return;
+    }
+    updates.duration = parsedDuration.value;
+  }
 
   if (req.body?.reps !== undefined) {
     const parsedReps = parseNullableNumber(req.body.reps, 'reps');
