@@ -3,6 +3,23 @@ import { Types } from 'mongoose';
 import type { AuthenticatedRequest } from '../middleware/requireAuth';
 import { Activity } from '../models/Activity';
 
+// Check Number
+function parseNullableNumber(
+  value: unknown,
+  fieldName: string
+): { value: number | null } | { error: string } {
+  if (value === undefined || value === null || value === '') {
+    return { value: null };
+  }
+
+  const parsed = typeof value === 'number' ? value : Number(value);
+  if (!Number.isFinite(parsed) || parsed < 0) {
+    return { error: `${fieldName} must be a non-negative number or null` };
+  }
+
+  return { value: parsed };
+}
+
 // GET all
 export const getAllActivity = async (req: AuthenticatedRequest, res: Response) => {
   const activities = await Activity.find({ userId: req.userId }).sort({ createdAt: -1 });
@@ -33,9 +50,21 @@ export const createActivity = async (req: AuthenticatedRequest, res: Response): 
     return;
   }
 
-  const { title, description, type } = req.body ?? {};
+  const { title, description, type, reps, distance } = req.body ?? {};
   if (!title || !type) {
     res.status(400).json({ error: 'Title and type are required' });
+    return;
+  }
+
+  const parsedReps = parseNullableNumber(reps, 'reps');
+  if ('error' in parsedReps) {
+    res.status(400).json({ error: parsedReps.error });
+    return;
+  }
+
+  const parsedDistance = parseNullableNumber(distance, 'distance');
+  if ('error' in parsedDistance) {
+    res.status(400).json({ error: parsedDistance.error });
     return;
   }
 
@@ -44,6 +73,8 @@ export const createActivity = async (req: AuthenticatedRequest, res: Response): 
     title,
     description,
     type,
+    reps: parsedReps.value,
+    distance: parsedDistance.value,
   });
 
   res.status(201).json(activity);
@@ -74,12 +105,36 @@ export const patchActivity = async (req: AuthenticatedRequest, res: Response): P
     return;
   }
 
- // Whitelist updatable fields so clients cannot overwrite userId
-  const updates: Partial<Pick<typeof req.body, 'title' | 'description' | 'type'>> = {};
-  
+  // Whitelist updatable fields so clients cannot overwrite userId
+  const updates: {
+    title?: unknown;
+    description?: unknown;
+    type?: unknown;
+    reps?: number | null;
+    distance?: number | null;
+  } = {};
+
   if (req.body?.title !== undefined) updates.title = req.body.title;
   if (req.body?.description !== undefined) updates.description = req.body.description;
   if (req.body?.type !== undefined) updates.type = req.body.type;
+
+  if (req.body?.reps !== undefined) {
+    const parsedReps = parseNullableNumber(req.body.reps, 'reps');
+    if ('error' in parsedReps) {
+      res.status(400).json({ error: parsedReps.error });
+      return;
+    }
+    updates.reps = parsedReps.value;
+  }
+
+  if (req.body?.distance !== undefined) {
+    const parsedDistance = parseNullableNumber(req.body.distance, 'distance');
+    if ('error' in parsedDistance) {
+      res.status(400).json({ error: parsedDistance.error });
+      return;
+    }
+    updates.distance = parsedDistance.value;
+  }
 
   const activity = await Activity.findOneAndUpdate(
     { _id: id, userId: req.userId },
