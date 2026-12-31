@@ -79,6 +79,7 @@ export const createActivity = async (req: AuthenticatedRequest, res: Response): 
     title,
     description,
     type,
+    duration: parsedDuration.value,
     reps: parsedReps.value,
     distance: parsedDistance.value,
   });
