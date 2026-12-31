@@ -4,7 +4,7 @@ import { ActivityType } from '../models/ActivityType';
 export const getActivityTypes = async (_req: Request, res: Response): Promise<void> => {
   const types = await ActivityType.find()
     .sort({ sortOrder: 1, name: 1 })
-    .select('_id name slug');
+    .select('_id name slug unitType');
 
   res.status(200).json(types);
 };
